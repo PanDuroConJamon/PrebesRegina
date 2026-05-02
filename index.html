@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menú Digital – EAT & GO</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rojo: #e63946;
+    --amarillo: #ffd60a;
+    --negro: #1a1a2e;
+    --blanco: #fff8f0;
+    --naranja: #ff6b35;
+    --verde: #2dc653;
+    --gris: #2a2a3e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--negro); color: var(--blanco); font-family: 'Nunito', sans-serif; overflow-x: hidden; }
+  header {
+    text-align: center;
+    padding: 1.6rem 1rem 1rem;
+    background: linear-gradient(180deg, #0d0d1a 0%, var(--negro) 100%);
+    border-bottom: 4px solid var(--amarillo);
+  }
+  .logo-img {
+    width: 130px;
+    height: 130px;
+    object-fit: contain;
+    border-radius: 50%;
+    animation: bounce 2s infinite ease-in-out;
+    display: block;
+    margin: 0 auto .6rem;
+    filter: drop-shadow(0 6px 18px rgba(0,0,0,.7));
+  }
+  header p { font-size: .9rem; color: #aaa; letter-spacing: 2px; text-transform: uppercase; margin-top: .3rem; }
+  nav {
+    display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem;
+    padding: 1rem; background: var(--gris);
+    position: sticky; top: 0; z-index: 100; border-bottom: 3px solid #111;
+  }
+  nav button {
+    font-family: 'Bangers', cursive; font-size: 1.15rem; letter-spacing: 2px;
+    padding: .45rem 1.3rem; border: 3px solid transparent; border-radius: 50px;
+    background: #111; color: #ccc; cursor: pointer; transition: all .25s; outline: none;
+  }
+  nav button:hover, nav button.active {
+    background: var(--amarillo); color: var(--negro); border-color: var(--rojo);
+    transform: scale(1.08); box-shadow: 0 4px 14px rgba(255,214,10,.4);
+  }
+  section.menu-section { display: none; padding: 2rem 1.5rem; max-width: 1400px; margin: 0 auto; animation: fadeIn .4s ease; }
+  section.menu-section.active { display: block; }
+  section h2 { font-family: 'Bangers', cursive; font-size: clamp(1.8rem,4vw,3rem); color: var(--amarillo); text-align: center; margin-bottom: 1.8rem; letter-spacing: 3px; text-shadow: 2px 2px 0 var(--rojo); }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 1.6rem; }
+  .card { background: var(--gris); border: 3px solid #333; border-radius: 20px; padding: 1.4rem; position: relative; overflow: hidden; transition: transform .3s, box-shadow .3s, border-color .3s; cursor: pointer; }
+  .card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 16px 40px rgba(0,0,0,.5); border-color: var(--amarillo); }
+  .card::before { content:''; position:absolute; inset:0; border-radius:17px; background:radial-gradient(circle at 30% 30%,rgba(255,214,10,.06),transparent 70%); pointer-events:none; }
+  .card-art { width:100%; height:160px; display:flex; align-items:center; justify-content:center; border-radius:14px; margin-bottom:1rem; overflow:hidden; position:relative; }
+  .card-art svg { width:140px; height:140px; filter:drop-shadow(0 6px 12px rgba(0,0,0,.5)); }
+  .wiggle { animation: wiggle 3s infinite ease-in-out; transform-origin: center bottom; }
+  .float  { animation: float 2.5s infinite ease-in-out; }
+  .pulse  { animation: pulse 2s infinite ease-in-out; }
+  .drip   { animation: drip 2s infinite ease-in-out; }
+  .pop    { animation: pop 1.5s infinite ease-in-out; }
+  .card-title { font-family:'Bangers',cursive; font-size:1.5rem; letter-spacing:2px; color:var(--blanco); margin-bottom:.3rem; }
+  .card-desc  { font-size:.82rem; color:#bbb; line-height:1.5; margin-bottom:.8rem; }
+  .price-row  { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
+  .price { background:var(--rojo); color:#fff; font-family:'Bangers',cursive; font-size:1.1rem; letter-spacing:1px; padding:.25rem .8rem; border-radius:30px; border:2px solid #fff2; white-space:nowrap; animation:pricePop 3s infinite ease-in-out; }
+  .price.gold  { background:var(--amarillo); color:var(--negro); }
+  .price.green { background:var(--verde); }
+  .sauce-list  { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.6rem; }
+  .sauce-badge { font-size:.7rem; font-weight:700; padding:.2rem .6rem; border-radius:20px; background:#111; border:2px solid #444; color:#ddd; letter-spacing:1px; text-transform:uppercase; }
+  footer { text-align:center; padding:1.5rem; font-size:.8rem; color:#555; border-top:2px solid #222; margin-top:2rem; }
+  .scroll-dot { position:fixed; bottom:1.2rem; right:1.2rem; width:12px; height:12px; background:var(--amarillo); border-radius:50%; animation:pulse 1.5s infinite; z-index:999; }
+  @keyframes bounce  { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  @keyframes wiggle  { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(4deg)} }
+  @keyframes float   { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-10px)} }
+  @keyframes pulse   { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+  @keyframes drip    { 0%,100%{transform:scaleY(1) translateY(0)} 50%{transform:scaleY(1.06) translateY(3px)} }
+  @keyframes pop     { 0%,90%,100%{transform:scale(1)} 95%{transform:scale(1.15)} }
+  @keyframes pricePop{ 0%,90%,100%{transform:scale(1)} 95%{transform:scale(1.08)} }
+  @keyframes fadeIn  { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes steamRise{ 0%{opacity:.8;transform:translateY(0) scaleX(1)} 100%{opacity:0;transform:translateY(-30px) scaleX(1.4)} }
+  .steam  { animation:steamRise 1.6s infinite ease-in-out; transform-origin:bottom center; }
+  .steam2 { animation:steamRise 1.6s .4s infinite ease-in-out; }
+  .steam3 { animation:steamRise 1.6s .8s infinite ease-in-out; }
+</style>
+</head>
+<body>
+
+<header>
+  <img class="logo-img" id="logoImg" src="" alt="EAT & GO Logo">
+  <p>Menú Digital · Precios en Pesos MXN</p>
+</header>
+
+<nav id="tabs">
+  <button class="active" onclick="showSection('lonches',this)">🥖 Lonches</button>
+  <button onclick="showSection('burguers',this)">🍔 Burguers</button>
+  <button onclick="showSection('hotdog',this)">🌭 Hot-Dog</button>
+  <button onclick="showSection('tacos',this)">🌮 Tacos</button>
+  <button onclick="showSection('quesadillas',this)">🫓 Quesadillas</button>
+  <button onclick="showSection('nachos',this)">🧀 Nachos</button>
+  <button onclick="showSection('papas',this)">🍟 Papas</button>
+  <button onclick="showSection('boneless',this)">🍗 Boneless</button>
+</nav>
+
+<!-- LONCHES -->
+<section class="menu-section active" id="lonches">
+  <h2>🥖 LONCHES</h2>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-art" style="background:linear-gradient(135deg,#3a2000,#7a4200)">
+        <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" class="wiggle">
+          <ellipse cx="70" cy="90" rx="55" ry="22" fill="#c8791a"/>
+          <ellipse cx="70" cy="88" rx="52" ry="14" fill="#e0971e"/>
+          <ellipse cx="70" cy="72" rx="55" ry="22" fill="#d4872a"/>
+          <ellipse cx="70" cy="70" rx="52" ry="14" fill="#f5b942"/>
+          <ellipse cx="55" cy="64" rx="4" ry="2" fill="#fff" opacity=".7"/>
+          <ellipse cx="70" cy="60" rx="4" ry="2" fill="#fff" opacity=".7"/>
+          <ellipse cx="85" cy="64" rx="4" ry="2" fill="#fff" opacity=".7"/>
+          <ellipse cx="70" cy="82" rx="46" ry="8" fill="#b33b3b"/>
+          <path d="M25,80 Q40,68 55,76 Q70,68 85,76 Q100,68 115,80" fill="none" stroke="#2dc653" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="50" cy="84" r="5" fill="#e63946"/>
+          <circle cx="70" cy="82" r="5" fill="#e63946"/>
+          <circle cx="90" cy="84" r="5" fill="#e63946"/>
+          <circle cx="52" cy="52" r="7" fill="#fff"/>
+          <circle cx="88" cy="52" r="7" fill="#fff"/>
+          <circle cx="54" cy="54" r="4" fill="#222"/>
+          <circle cx="90" cy="54" r="4" fill="#222"/>
+          <path d="M60,65 Q70,72 80,65" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="card-title">SN Lonche</div>
+      <div class="card-desc">Bolillo especial, pierna de puerco, jitomate, cebolla y lechuga.</div>
+      <div class="price-row"><span class="price">$50.00</span></div>
+    </div>
+    <div class="card">
+      <div class="card-art" style="background:linear-gradient(135deg,#1a3500,#2a5500)">
+        <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" class="float">
+          <ellipse cx="70" cy="112" rx="50" ry="12" fill="#c8791a"/>
+          <ellipse cx="70" cy="107" rx="48" ry="9" fill="#f5c97a"/>
+          <rect x="22" y="98" width="96" height="9" rx="5" fill="#f5c97a"/>
+          <ellipse cx="70" cy="88" rx="50" ry="12" fill="#c8791a"/>
+          <ellipse cx="70" cy="83" rx="48" ry="9" fill="#f5c97a"/>
+          <rect x="22" y="74" width="96" height="9" rx="5" fill="#f5c97a"/>
+          <ellipse cx="70" cy="64" rx="50" ry="12" fill="#c8791a"/>
+          <ellipse cx="70" cy="59" rx="48" ry="9" fill="#f5c97a"/>
+          <rect x="22" y="50" width="96" height="9" rx="5" fill="#f5c97a"/>
+          <path d="M60,50 Q63,40 66,50" fill="#fff" opacity=".9"/>
+          <path d="M75,50 Q78,38 81,50" fill="#fff" opacity=".9"/>
+          <path class="steam" d="M55,48 Q50,35 55,22" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+          <path class="steam2" d="M70,46 Q65,33 70,20" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+          <path class="steam3" d="M85,48 Q80,35 85,22" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+        </svg>
+      </div>
+      <div class="card-title">Burritos</div>
+      <div class="card-desc">Orden de 3 burritos de pierna, queso asadero, crema, jitomate, cebolla y lechuga.</div>
+      <div class="price-row"><span class="price">$80.00</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- BURGUERS -->
+<section class="menu-section" id="burguers">
+  <h2>🍔 BURGUERS</h2>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-art" style="background:linear-gradient(135deg,#2a1a00,#5a3500)">
+        <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" class="wiggle">
+          <ellipse cx="70" cy="52" rx="52" ry="24" fill="#c8791a"/>
+          <ellipse cx="70" cy="46" rx="50" ry="20" fill="#f0a030"/>
+          <ellipse cx="52" cy="38" rx="4" ry="2.5" fill="#fff8"/>
+          <ellipse cx="70" cy="33" rx="4" ry="2.5" fill="#fff8"/>
+          <ellipse cx="88" cy="38" rx="4" ry="2.5" fill="#fff8"/>
+          <path d="M20,72 Q35,60 50,68 Q65,60 80,68 Q95,60 120,72" fill="none" stroke="#2dc653" stroke-width="7" stroke-linecap="round"/>
+          <ellipse cx="70" cy="80" rx="46" ry="6" fill="#e63946"/>
+          <rect x="22" y="86" width="96" height="12" rx="4" fill="#7a3000"/>
+          <ellipse cx="70" cy="104" rx="52" ry="14" fill="#c8791a"/>
+          <ellipse cx="70" cy="100" rx="50" ry="10" fill="#f0a030"/>
+          <circle cx="54" cy="42" r="6" fill="#fff"/>
+          <circle cx="86" cy="42" r="6" fill="#fff"/>
+          <circle cx="56" cy="44" r="3.5" fill="#222"/>
+          <circle cx="88" cy="44" r="3.5" fill="#222"/>
+          <path d="M60,56 Q70,62 80,56" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="card-title">Burguer Sencilla</div>
+      <div class="card-desc">Pan especial de la Casa, 150g de carne de Arrachera, jitomate, cebolla y lechuga + papas a la francesa.</div>
+      <div class="price-row"><span class="price">$110.00</span></div>
+    </div>
+    <div class="card">
+      <div class="card-art" style="background:linear-gradient(135deg,#1a0a00,#3a1500)">
+        <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" class="wiggle">
+          <ellipse cx="70" cy="50" rx="52" ry="24" fill="#a05010"/>
+          <ellipse cx="70" cy="44" rx="50" ry="20" fill="#f5c842"/>
+          <ellipse cx="52" cy="36" rx="4" ry="2.5" fill="#fff8"/>
+          <ellipse cx="70" cy="31" rx="4" ry="2.5" fill="#fff8"/>
+          <ellipse cx="88" cy="36" rx="4" ry="2.5" fill="#fff8"/>
+          <path d="M24,70 Q40,65 56,70 Q72,65 88,70 Q104,65 116,70 L116,78 Q70,82 24,78 Z" fill="#f5c842" opacity=".9"/>
+          <path d="M24,80 Q50,76 96,80 Q110,83 116,80" fill="none" stroke="#8B0000" stroke-width="5" stroke-linecap="round"/>
+          <path d="M20,86 Q35,78 50,84 Q65,78 80,84 Q95,78 120,86" fill="none" stroke="#2dc653" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="70" cy="92" rx="46" ry="5" fill="#e63946"/>
+          <rect x="22" y="97" width="96" height="12" rx="4" fill="#7a3000"/>
+          <ellipse cx="70" cy="114" rx="52" ry="12" fill="#a05010"/>
+          <circle cx="54" cy="40" r="6" fill="#fff"/>
+          <circle cx="86" cy="40" r="6" fill="#fff"/>
+          <circle cx="56" cy="42" r="3.5" fill="#222"/>
+          <circle cx="88" cy="42" r="3.5" fill="#222"/>
+          <path d="M58,54 Q70,60 82,54" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="card-title">Burguer Asadera</div>
+      <div class="card-desc">Pan especial, 150g de Arrachera, tocino, queso asadero, jitomate, cebolla y lechuga + papas sazonadas.</div>
+      <div class="price-row"><span class="price">$120.00</span><span class="price gold">+Extra $25</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOT-DOG -->
+<section class="menu-section" id="hotdog">
+  <h2>🌭 HOT-DOG</h2>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-art" style="background:linear-gradient(135deg,#1e0a0a,#3a1a1a)">
+        <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" class="float">
+          <ellipse cx="70" cy="98" rx="55" ry="16" fill="#d4872a"/>
+          <ellipse cx="70" cy="94" rx="53" ry="12" fill="#f5c97a"/>
+          <rect x="17" y="82" width="106" height="12" rx="6" fill="#f5c97a"/>
+          <rect x="20" y="68" width="100" height="18" rx="9" fill="#c04a0a"/>
+          <ellipse cx="20" cy="77" rx="9" ry="9" fill="#d05c1a"/>
+          <ellipse cx="120" cy="77" rx="9" ry="9" fill="#d05c1a"/>
+          <path d="M28,72 Q40,66 52,72 Q64,66 76,72 Q88,66 100,72 Q112,66 122,72" fill="none" stroke="#ffd60a" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="55" cy="76" r="6" fill="#e63946"/>
+          <circle cx="85" cy="76" r="6" fill="#e63946"/>
+          <ellipse cx="70" cy="78" rx="8" ry="5" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>
+          <circle cx="48" cy="56" r="6" fill="#fff"/>
+          <circle cx="78" cy="56" r="6" fill="#fff"/>
+          <circle cx="50" cy="58" r="3.5" fill="#222"/>
+          <circle cx="80" cy="58" r="3.5" fill="#222"/>
+          <path d="M55,68 Q63,74 72,68" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="card-title">Hot-Dog Sencillo</div>
+      <div class="card-desc">Salchicha Costco sobre Pan Sonora, jitomate, cebolla + papas a la francesa sazonadas.</div>
+      <div class="price-row"><span class="price">$80.00</span></div>
+    </div>
+    <div class="card">
+      <div class="card-art" style="background:linear-gradient(135deg,#0a0a1e,#1a1a3a)">
+        <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" class="float">
+          <ellipse cx="70" cy="100" rx="55" ry="16" fill="#d4872a"/>
+          <ellipse cx="70" cy="95" rx="53" ry="12" fill="#f5c97a"/>
+          <rect x="17" y="83" width="106" height="12" rx="6" fill="#f5c97a"/>
+          <path d="M22,83 Q50,76 118,83 L118,88 Q70,94 22,88 Z" fill="#f5c842" opacity=".85"/>
+          <path d="M25,78 Q55,73 115,78" fill="none" stroke="#8B0000" stroke-width="5" stroke-linecap="round"/>
+          <rect x="20" y="66" width="100" height="18" rx="9" fill="#c04a0a"/>
+          <ellipse cx="20" cy="75" rx="9" ry="9" fill="#d05c1a"/>
+          <ellipse cx="120" cy="75" rx="9" ry="9" fill="#d05c1a"/>
+          <circle cx="50" cy="54" r="7" fill="#fff"/>
+          <circle cx="80" cy="54" r="7" fill="#fff"/>
+          <circle cx="52" cy="56" r="4" fill="#1a1a2e"/>
+          <circle cx="82" cy="56" r="4" fill="#1a1a2e"/>
+          <path d="M56,66 Q65,72 75,66" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="card-title">Hot-Dog Asadero</div>
+      <div class="card-desc">Salchicha Costco sobre Pan Sonora, queso asadero, tocino, jitomate, cebolla + papas sazonadas.</div>
+      <div class="price-row"><span class="price">$90.00</span></div>
+    </div>
+    <div class="card">
+      <div class="card-art" style="background:linear-gradient(135deg,#0a1a00,#1a3a00)">
+        <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" class="wiggle">
+          <ellipse cx="70" cy="105" rx="50" ry="14" fill="#b06820"/>
+          <ellipse cx="70" cy="100" rx="48" ry="10" fill="#d4872a"/>
+          <rect x="22" y="90" width="96" height="10" rx="5" fill="#d4872a"/>
+          <rect x="24" y="72" width="92" height="20" rx="10" fill="#a03010"/>
+          <ellipse cx="24" cy="82" rx="10" ry="10" fill="#b03818"/>
+          <ellipse cx="116" cy="82" rx="10" ry="10" fill="#b03818"/>
+          <path d="M28,78 Q50,70 92,78 Q106,72 114,78" fill="none" stroke="#2dc653" stroke-width="5" stroke-linecap="round"/>
+          <path d="M28,84 Q50,90 92,84 Q106,90 114,84" fill="none" stroke="#aad120" stroke-width="4" stroke-linecap="round"/>
+          <rect x="40" y="88" width="14" height="4" rx="2" fill="#e63946"/>
+          <rect x="62" y="88" width="14" height="4" rx="2" fill="#e63946"/>
+          <rect x="84" y="88" width="14" height="4" rx="2" fill="#e63946"/>
+          <circle cx="54" cy="56" r="7" fill="#fff"/>
+          <circle cx="82" cy="56" r="7" fill="#fff"/>
+          <circle cx="56" cy="58" r="4" fill="#222"/>
+          <circle cx="84" cy="58" r="4" fill="#222"/>
+          <path d="M58,68 Q68,75 80,68" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="card-title">Choripan Argentino</div>
+      <div class="card-desc">85g de chorizo argentino, pesto y chimichurri sobre pan casero, jitomate y cebolla juliana.</div>
+      <div class="price-row"><span class="price">$70.00</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- TACOS -->
+<section class="menu-section" id="tacos">
+  <h2>🌮 TACOS</h2>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-art" style="background:linear-gradient(135deg,#1a0d00,#3a2000)">
+        <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" class="wiggle">
+          <path d="M20,100 Q70,55 120,100 Q70,115 20,100 Z" fill="#f5c97a"/>
+          <path d="M20,100 Q70,65 120,100" fill="none" stroke="#d4872a" stroke-width="3"/>
+          <path d="M35,95 Q55,80 85,88 Q100,82 110,90 Q90,102 50,100 Z" fill="#7a3000"/>
+          <circle cx="50" cy="88" r="4" fill="#2dc653"/>
+          <circle cx="65" cy="84" r="4" fill="#2dc653"/>
+          <circle cx="80" cy="86" r="4" fill="#2dc653"/>
+          <circle cx="95" cy="88" r="4" fill="#2dc653"/>
+          <ellipse cx="58" cy="92" rx="6" ry="3" fill="#fff" opacity=".7"/>
+          <ellipse cx="78" cy="90" rx="6" ry="3" fill="#fff" opacity=".7"/>
+          <circle cx="50" cy="54" r="7" fill="#fff"/>
+          <circle cx="84" cy="54" r="7" fill="#fff"/>
+          <circle cx="52" cy="56" r="4" fill="#222"/>
+          <circle cx="86" cy="56" r="4" fill="#222"/>
+          <path d="M56,67 Q67,73 78,67" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="card-title">Taco Asada / Chorizo</div>
+      <div class="card-desc">Tortilla de maíz, carne sirlon/diezmillo, cilantro y cebolla.</div>
+      <div class="price-row"><span class="price">Pieza $30</span><span class="price gold">Orden 4 · $100</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUESADILLAS -->
+<section class="menu-section" id="quesadillas">
+  <h2>🫓 QUESADILLAS</h2>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-art" style="background:linear-gradient(135deg,#1a1400,#3a3000)">
+        <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" class="float">
+          <polygon points="70,25 125,110 15,110" fill="#f5c97a"/>
+          <polygon points="70,30 120,106 20,106" fill="#f0b830"/>
+          <path d="M40,95 Q70,78 100,95 L100,105 Q70,90 40,105 Z" fill="#f5c842" opacity=".9"/>
+          <path class="drip" d="M68,106 Q70,115 72,106" fill="#f5c842"/>
+          <path class="drip" style="animation-delay:.5s" d="M55,108 Q57,118 59,108" fill="#f5c842"/>
+          <path class="drip" style="animation-delay:1s" d="M82,108 Q84,116 86,108" fill="#f5c842"/>
+          <circle cx="52" cy="72" r="7" fill="#fff"/>
+          <circle cx="82" cy="72" r="7" fill="#fff"/>
+          <circle cx="54" cy="74" r="4" fill="#222"/>
+          <circle cx="84" cy="74" r="4" fill="#222"/>
+          <path d="M58,85 Q67,91 78,85" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="card-title">Quesadilla de Harina</div>
+      <div class="card-desc">Tortilla de harina con queso asadero.</div>
+      <div class="price-row"><span class="price">Sencilla $40</span><span class="price gold">Asada/Chorizo $60</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- NACHOS -->
+<section class="menu-section" id="nachos">
+  <h2>🧀 NACHOS</h2>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-art" style="background:linear-gradient(135deg,#1a0a00,#3a1a00)">
+        <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" class="wiggle">
+          <ellipse cx="70" cy="110" rx="52" ry="14" fill="#8B5E3C"/>
+          <path d="M18,90 Q20,124 70,124 Q120,124 122,90 Z" fill="#a07040"/>
+          <polygon points="30,88 50,68 60,88" fill="#f5c842"/>
+          <polygon points="50,88 70,65 80,88" fill="#f5b030"/>
+          <polygon points="70,88 90,68 100,88" fill="#f5c842"/>
+          <polygon points="90,88 110,70 115,88" fill="#f5b030"/>
+          <polygon points="22,88 38,75 44,88" fill="#f5c842"/>
+          <path d="M25,88 Q70,78 115,88 L115,96 Q70,92 25,96 Z" fill="#ffd60a" opacity=".9"/>
+          <circle cx="45" cy="92" r="4" fill="#3a1a00"/>
+          <circle cx="70" cy="90" r="4" fill="#3a1a00"/>
+          <circle cx="95" cy="92" r="4" fill="#3a1a00"/>
+          <ellipse cx="55" cy="94" rx="5" ry="3" fill="#2dc653"/>
+          <ellipse cx="82" cy="94" rx="5" ry="3" fill="#2dc653"/>
+          <circle cx="62" cy="96" r="3" fill="#fff" opacity=".8"/>
+          <circle cx="78" cy="96" r="3" fill="#fff" opacity=".8"/>
+          <circle cx="52" cy="55" r="7" fill="#fff"/>
+          <circle cx="82" cy="55" r="7" fill="#fff"/>
+          <circle cx="54" cy="57" r="4" fill="#222"/>
+          <circle cx="84" cy="57" r="4" fill="#222"/>
+          <path d="M57,68 Q67,74 78,68" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="card-title">Nachos Sencillos</div>
+      <div class="card-desc">Totopo, frijoles, queso amarillo derretido, jalapeño y queso fresco.</div>
+      <div class="price-row"><span class="price">$80.00</span></div>
+    </div>
+    <div class="card">
+      <div class="card-art" style="background:linear-gradient(135deg,#0a001a,#1a0035)">
+        <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" class="wiggle">
+          <ellipse cx="70" cy="113" rx="54" ry="15" fill="#8B5E3C"/>
+          <path d="M16,88 Q18,128 70,128 Q122,128 124,88 Z" fill="#a07040"/>
+          <polygon points="26,87 46,65 56,87" fill="#f5c842"/>
+          <polygon points="46,87 68,62 78,87" fill="#f5b030"/>
+          <polygon points="68,87 88,65 98,87" fill="#f5c842"/>
+          <polygon points="88,87 110,67 116,87" fill="#f5b030"/>
+          <ellipse cx="70" cy="91" rx="40" ry="9" fill="#7a3000"/>
+          <path d="M22,91 Q70,82 118,91 L118,99 Q70,94 22,99 Z" fill="#ffd60a" opacity=".9"/>
+          <circle cx="46" cy="96" r="4" fill="#3a1a00"/>
+          <circle cx="70" cy="94" r="4" fill="#3a1a00"/>
+          <circle cx="94" cy="96" r="4" fill="#3a1a00"/>
+          <ellipse cx="57" cy="98" rx="5" ry="3" fill="#2dc653"/>
+          <ellipse cx="83" cy="98" rx="5" ry="3" fill="#2dc653"/>
+          <text x="110" y="30" font-size="28" text-anchor="middle">⭐</text>
+          <circle cx="52" cy="52" r="7" fill="#fff"/>
+          <circle cx="82" cy="52" r="7" fill="#fff"/>
+          <circle cx="54" cy="54" r="4" fill="#222"/>
+          <circle cx="84" cy="54" r="4" fill="#222"/>
+          <path d="M56,65 Q67,71 78,65" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="card-title">Nachos Especiales</div>
+      <div class="card-desc">Totopo, frijoles, queso amarillo derretido, 60g de carne, jalapeño y queso fresco.</div>
+      <div class="price-row"><span class="price gold">$120.00</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PAPAS -->
+<section class="menu-section" id="papas">
+  <h2>🍟 ORDEN DE PAPAS</h2>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-art" style="background:linear-gradient(135deg,#1a1400,#2a2200)">
+        <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" class="float">
+          <rect x="30" y="70" width="80" height="55" rx="4" fill="#e63946"/>
+          <path d="M30,70 L45,50 L95,50 L110,70 Z" fill="#c02030"/>
+          <text x="70" y="66" text-anchor="middle" font-size="10" fill="#fff" font-family="Bangers,cursive" letter-spacing="1">PAPAS</text>
+          <rect x="42" y="30" width="7" height="42" rx="3" fill="#f5c842"/>
+          <rect x="52" y="24" width="7" height="48" rx="3" fill="#f5b030"/>
+          <rect x="62" y="28" width="7" height="44" rx="3" fill="#f5c842"/>
+          <rect x="72" y="22" width="7" height="50" rx="3" fill="#f5b030"/>
+          <rect x="82" y="26" width="7" height="46" rx="3" fill="#f5c842"/>
+          <rect x="92" y="30" width="7" height="42" rx="3" fill="#f5b030"/>
+          <path class="steam" d="M55,22 Q50,10 55,0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+          <path class="steam2" d="M70,20 Q65,8 70,-2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+          <path class="steam3" d="M85,22 Q80,10 85,0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+        </svg>
+      </div>
+      <div class="card-title">Papas Francesa</div>
+      <div class="card-desc">200g de papas estilo francesa, sazonadas.</div>
+      <div class="price-row"><span class="price">$40.00</span></div>
+    </div>
+    <div class="card">
+      <div class="card-art" style="background:linear-gradient(135deg,#0a1400,#1a2a00)">
+        <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" class="float">
+          <ellipse cx="40" cy="90" rx="18" ry="30" fill="#c8791a" transform="rotate(-20,40,90)"/>
+          <ellipse cx="40" cy="90" rx="15" ry="27" fill="#f5b030" transform="rotate(-20,40,90)"/>
+          <ellipse cx="70" cy="88" rx="18" ry="30" fill="#c8791a"/>
+          <ellipse cx="70" cy="88" rx="15" ry="27" fill="#f5c842"/>
+          <ellipse cx="100" cy="90" rx="18" ry="30" fill="#c8791a" transform="rotate(20,100,90)"/>
+          <ellipse cx="100" cy="90" rx="15" ry="27" fill="#f5b030" transform="rotate(20,100,90)"/>
+          <circle cx="42" cy="82" r="2" fill="#e63946"/>
+          <circle cx="70" cy="80" r="2" fill="#2dc653"/>
+          <circle cx="98" cy="82" r="2" fill="#e63946"/>
+          <circle cx="52" cy="44" r="7" fill="#fff"/>
+          <circle cx="82" cy="44" r="7" fill="#fff"/>
+          <circle cx="54" cy="46" r="4" fill="#222"/>
+          <circle cx="84" cy="46" r="4" fill="#222"/>
+          <path d="M57,57 Q67,63 78,57" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="card-title">Papas Gajo</div>
+      <div class="card-desc">200g de papas estilo gajo.</div>
+      <div class="price-row"><span class="price">$50.00</span></div>
+    </div>
+    <div class="card">
+      <div class="card-art" style="background:linear-gradient(135deg,#1a0018,#30003a)">
+        <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" class="wiggle">
+          <rect x="20" y="55" width="100" height="70" rx="8" fill="#c8791a"/>
+          <rect x="22" y="57" width="96" height="66" rx="6" fill="#f5b030"/>
+          <line x1="22" y1="72" x2="118" y2="72" stroke="#c8791a" stroke-width="3"/>
+          <line x1="22" y1="87" x2="118" y2="87" stroke="#c8791a" stroke-width="3"/>
+          <line x1="22" y1="102" x2="118" y2="102" stroke="#c8791a" stroke-width="3"/>
+          <line x1="22" y1="117" x2="118" y2="117" stroke="#c8791a" stroke-width="3"/>
+          <line x1="38" y1="57" x2="38" y2="123" stroke="#c8791a" stroke-width="3"/>
+          <line x1="55" y1="57" x2="55" y2="123" stroke="#c8791a" stroke-width="3"/>
+          <line x1="72" y1="57" x2="72" y2="123" stroke="#c8791a" stroke-width="3"/>
+          <line x1="89" y1="57" x2="89" y2="123" stroke="#c8791a" stroke-width="3"/>
+          <line x1="106" y1="57" x2="106" y2="123" stroke="#c8791a" stroke-width="3"/>
+          <circle cx="50" cy="36" r="8" fill="#fff"/>
+          <circle cx="84" cy="36" r="8" fill="#fff"/>
+          <circle cx="52" cy="38" r="5" fill="#222"/>
+          <circle cx="86" cy="38" r="5" fill="#222"/>
+          <path d="M56,50 Q67,57 78,50" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="card-title">Papas Waffle</div>
+      <div class="card-desc">200g de papas estilo waffle (rejilla).</div>
+      <div class="price-row"><span class="price gold">$60.00</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- BONELESS -->
+<section class="menu-section" id="boneless">
+  <h2>🍗 BONELESS</h2>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-art" style="background:linear-gradient(135deg,#0a0a1a,#1a1a3a)">
+        <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" class="pop">
+          <ellipse cx="42" cy="88" rx="22" ry="16" fill="#c8791a" transform="rotate(-15,42,88)"/>
+          <ellipse cx="42" cy="88" rx="18" ry="12" fill="#f5b030" transform="rotate(-15,42,88)"/>
+          <ellipse cx="75" cy="82" rx="24" ry="17" fill="#c8791a"/>
+          <ellipse cx="75" cy="82" rx="20" ry="13" fill="#f5c842"/>
+          <ellipse cx="108" cy="90" rx="20" ry="15" fill="#c8791a" transform="rotate(10,108,90)"/>
+          <ellipse cx="108" cy="90" rx="16" ry="11" fill="#f5b030" transform="rotate(10,108,90)"/>
+          <path class="drip" d="M44,96 Q46,106 48,96" fill="#e63946" opacity=".9"/>
+          <path class="drip" style="animation-delay:.6s" d="M75,90 Q77,102 79,90" fill="#e63946" opacity=".9"/>
+          <path class="drip" style="animation-delay:1.2s" d="M107,98 Q109,108 111,98" fill="#e63946" opacity=".9"/>
+          <circle cx="28" cy="104" r="5" fill="#2dc653"/>
+          <circle cx="38" cy="108" r="5" fill="#e63946"/>
+          <circle cx="48" cy="110" r="5" fill="#ffd60a"/>
+          <ellipse cx="110" cy="110" rx="14" ry="8" fill="#fff" opacity=".85"/>
+          <text x="110" y="114" text-anchor="middle" font-size="7" fill="#222">Ranch</text>
+          <circle cx="52" cy="46" r="8" fill="#fff"/>
+          <circle cx="86" cy="46" r="8" fill="#fff"/>
+          <circle cx="54" cy="48" r="5" fill="#222"/>
+          <circle cx="88" cy="48" r="5" fill="#222"/>
+          <path d="M57,60 Q68,67 80,60" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="card-title">Boneless</div>
+      <div class="card-desc">250g de pechuga empanizada, bañada en salsa de elección + vegetales y aderezo ranch.</div>
+      <div class="price-row"><span class="price">$120.00</span></div>
+      <div class="sauce-list">
+        <span class="sauce-badge">🌶 Magno Habanero</span>
+        <span class="sauce-badge">🔥 BBQ Hot</span>
+        <span class="sauce-badge">🍯 Miel Mostaza</span>
+        <span class="sauce-badge">🦬 Buffalo</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-art" style="background:linear-gradient(135deg,#001a0a,#003a1a)">
+        <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" class="pop">
+          <rect x="20" y="90" width="100" height="30" rx="8" fill="#c8791a"/>
+          <rect x="22" y="92" width="96" height="26" rx="6" fill="#f5b030"/>
+          <ellipse cx="40" cy="80" rx="20" ry="14" fill="#c8791a"/>
+          <ellipse cx="40" cy="80" rx="16" ry="10" fill="#f5c842"/>
+          <ellipse cx="75" cy="74" rx="22" ry="15" fill="#c8791a"/>
+          <ellipse cx="75" cy="74" rx="18" ry="11" fill="#f5b030"/>
+          <ellipse cx="106" cy="80" rx="18" ry="14" fill="#c8791a"/>
+          <ellipse cx="106" cy="80" rx="14" ry="10" fill="#f5c842"/>
+          <path d="M24,90 Q70,82 116,90" fill="none" stroke="#e63946" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="112" cy="112" rx="12" ry="7" fill="#fff" opacity=".85"/>
+          <text x="112" y="116" text-anchor="middle" font-size="6.5" fill="#222">Ranch</text>
+          <text x="70" y="36" text-anchor="middle" font-size="26">👑</text>
+          <circle cx="52" cy="50" r="8" fill="#fff"/>
+          <circle cx="82" cy="50" r="8" fill="#fff"/>
+          <circle cx="54" cy="52" r="5" fill="#222"/>
+          <circle cx="84" cy="52" r="5" fill="#222"/>
+          <path d="M57,63 Q67,70 78,63" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="card-title">Papa-Boneless</div>
+      <div class="card-desc">200g de pechuga empanizada en salsa de elección, sobre 100g de papas francesa + vegetales y ranch.</div>
+      <div class="price-row"><span class="price gold">$150.00</span></div>
+      <div class="sauce-list">
+        <span class="sauce-badge">🌶 Magno Habanero</span>
+        <span class="sauce-badge">🔥 BBQ Hot</span>
+        <span class="sauce-badge">🍯 Miel Mostaza</span>
+        <span class="sauce-badge">🦬 Buffalo</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>EAT &amp; GO &nbsp;·&nbsp; Todos los precios en MXN &nbsp;·&nbsp; Preguntar por disponibilidad</footer>
+<div class="scroll-dot"></div>
+
+<script>
+  // Inyectar logo base64
+  const LOGO_B64 = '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';
+  document.getElementById('logoImg').src = 'data:image/png;base64,' + LOGO_B64;
+
+  const sections = ['lonches','burguers','hotdog','tacos','quesadillas','nachos','papas','boneless'];
+  const buttons  = document.querySelectorAll('nav button');
+
+  function showSection(id, btn) {
+    document.querySelectorAll('.menu-section').forEach(s => s.classList.remove('active'));
+    buttons.forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (btn) btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  let current = 0;
+  setInterval(() => {
+    current = (current + 1) % sections.length;
+    document.querySelectorAll('.menu-section').forEach(s => s.classList.remove('active'));
+    buttons.forEach(b => b.classList.remove('active'));
+    document.getElementById(sections[current]).classList.add('active');
+    buttons[current].classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 12000);
+</script>
+</body>
+</html>
